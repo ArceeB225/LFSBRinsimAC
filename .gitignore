@@ -1,0 +1,16 @@
+# Arquivos do servidor: têm a senha de admin e os dados dos jogadores
+configuracao.ini
+configuracao.ini.tmp
+tempos_lfs.json
+tempos_lfs.json.tmp
+tempos_lfs.json.com-erro-*
+
+# Gerados pelo Gerar exe.bat
+build/
+dist/
+*.spec
+*.exe
+
+# Python
+__pycache__/
+*.pyc
