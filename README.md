@@ -1,6 +1,8 @@
 # LFSBRinsimAC
 
-InSim do servidor **LFSBRASIL** do Live for Speed: tempos de volta com círculos InSim, cronômetro estilo F1, polícia e ladrão, guincho, ônibus com rotas e um painel de controle em janela própria, tudo num só programa.
+Documentação do InSim do servidor **LFSBRASIL** do Live for Speed: tempos de volta com círculos InSim, cronômetro estilo F1, polícia e ladrão, guincho, ônibus com rotas e um painel de controle em janela própria, tudo num só programa.
+
+Este repositório guarda só a documentação; o programa não está aqui.
 
 - [Visão geral](#visão-geral)
 - [Tempos de volta e traçados](#tempos-de-volta-e-traçados)
@@ -38,12 +40,12 @@ O LFSBRinsimAC conecta como host no InSim do servidor hospedado e roda tudo num 
 | `Gerar exe.bat` | Gera o `LFSBRinsimAC.exe` com PyInstaller e pywebview (precisa de Python e internet só nessa hora) |
 | `LFSBRinsimAC.ico` | Ícone do .exe |
 | `Iniciar LFSBRinsimAC.bat` | Roda direto pelo Python, sem gerar o .exe |
-| `configuracao.ini` | Todas as opções. Criado na primeira vez que o programa abre (**tem a senha de admin: não vai para o GitHub**) |
-| `tempos_lfs.json` | Recordes, traçados, rotas, policiais, motoristas e rankings. Criado sozinho (não vai para o GitHub) |
+| `configuracao.ini` | Todas as opções. Criado na primeira vez que o programa abre. Tem a senha de admin: não compartilhe |
+| `tempos_lfs.json` | Recordes, traçados, rotas, policiais, motoristas e rankings. Criado sozinho |
 
 ### Instalação
 
-1. Baixe `LFSBRinsimAC.py`, `Gerar exe.bat` e `LFSBRinsimAC.ico` numa pasta.
+1. Coloque `LFSBRinsimAC.py`, `Gerar exe.bat` e `LFSBRinsimAC.ico` numa pasta.
 2. Rode `Gerar exe.bat`. No fim aparece o `LFSBRinsimAC.exe` na mesma pasta.
 3. Abra o `LFSBRinsimAC.exe`. Na primeira vez ele cria o `configuracao.ini`; preencha IP, porta InSim e senha de admin na aba **Configurações** (seção Conexão) e reabra.
 4. Na hospedagem do servidor, libere o seu IP no **Access control** do InSim.
