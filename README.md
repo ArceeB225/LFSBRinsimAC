@@ -4,6 +4,7 @@ Documentação do InSim do servidor **LFSBRASIL** do Live for Speed: tempos de v
 
 Este repositório guarda só a documentação; o programa não está aqui.
 
+- [Novidades](#novidades)
 - [Visão geral](#visão-geral)
 - [Tempos de volta e traçados](#tempos-de-volta-e-traçados)
 - [Polícia e ladrão](#polícia-e-ladrão)
@@ -17,6 +18,27 @@ Este repositório guarda só a documentação; o programa não está aqui.
 - [Referência técnica](#referência-técnica)
 - [Solução de problemas](#solução-de-problemas)
 
+## Novidades
+
+### Dezembro de 2026: melhorias na polícia
+
+- **Balão da sirene.** Quem está perto de um policial com a sirene ligada vê um balão **SIRENE** em cima do carro dele; o balão cresce ao chegar perto e diminui até sumir com a distância. Liga pelo botão SIRENE ou por `!sirene` ([detalhes](#balão-da-sirene)).
+- **Pedido de reforço.** `!reforco` avisa os outros policiais em serviço e mostra no topo da tela deles uma seta com a direção e a distância até quem pediu ([detalhes](#pedido-de-reforço)).
+- **Novos ajustes** `sirene_*` e `reforco_*` na seção `[policia]`, editáveis também pela aba Configurações do painel.
+- **Novos ClickIDs:** 53 (aviso de reforço), 54 (botão SIRENE) e 59 (balão da sirene).
+
+### Correções da segunda revisão
+
+- Trocar o nome no jogo (por exemplo, pôr a tag `^3[BUS]`) agora é reconhecido na hora, sem precisar sair e entrar de novo.
+- Na troca de piloto no mesmo carro, o nome do novo piloto e o cargo de policial são reavaliados; uma rota de ônibus em andamento é cancelada se o novo piloto não for motorista.
+- A viagem de ônibus não trava mais quando um ponto está colado na rodoviária ou em outro ponto.
+- O menu da rodoviária não deixa mais botões velhos na tela depois que as rotas mudam.
+- O guincho volta ao ritmo normal de posições quando o carro guinchado sai da pista.
+
+### Antes disso
+
+Painel de controle em janela própria, ranking de fugas (`!fugas`), lembretes automáticos no chat, traçados com nome, sistema de ônibus com rotas, editor de tela com largura e altura, renomeação para LFSBRinsimAC e a primeira revisão geral de bugs.
+
 ## Visão geral
 
 O LFSBRinsimAC conecta como host no InSim do servidor hospedado e roda tudo num só programa, com um painel de controle em janela própria.
@@ -25,7 +47,7 @@ O LFSBRinsimAC conecta como host no InSim do servidor hospedado e roda tudo num 
 | --- | --- |
 | Tempos de volta | Cronometra traçados feitos com círculos InSim (0 a 10), guarda o recorde por carro (inclusive mods) e anuncia recordes no chat |
 | Cronômetro estilo F1 | Tempo correndo, setores coloridos (roxo, verde, amarelo) e diferença para o recorde |
-| Polícia e ladrão | Policiais com sirene, painel de perseguição, balão de aviso e ranking de fugas |
+| Polícia e ladrão | Policiais com sirene, painel de perseguição, balão de aviso, balão da sirene, pedido de reforço e ranking de fugas |
 | Guincho | O policial engata um carro parado com `!g` e leva atrás do dele |
 | Ônibus | Rodoviária, rotas com pontos, embarque e desembarque de passageiros e ranking de motoristas |
 | Tela do jogo | Nome do servidor, data e hora e textos extras, com editor de posição e tamanho |
@@ -129,6 +151,42 @@ Admins cadastram com `!pm add licença` e removem com `!pm del licença`; `!pm l
 
 Vale mais de um policial atrás do mesmo suspeito. Carros da IA só podem ser perseguidos com `perseguir_ia = sim` (útil para testar no single player).
 
+### Balão da sirene
+
+Quando o policial liga a sirene, quem estiver perto vê um balão **SIRENE** em cima do carro dele, como o do aviso de perseguição. Quanto mais perto, maior o balão (altura 3 a 14); quanto mais longe, menor, até sumir acima de 120 m.
+
+| Ajuste | Padrão | O que faz |
+| --- | --- | --- |
+| `sirene_balao` | sim | Liga o balão da sirene |
+| `sirene_alcance_m` | 120 | Distância máxima em que o balão aparece |
+| `sirene_perto_m` | 10 | A essa distância ou menos o balão fica no tamanho máximo |
+| `sirene_tamanho_min` / `sirene_tamanho_max` | 3 / 14 | Altura do balão longe e perto |
+| `sirene_auto_perseguicao` | nao | Liga a sirene sozinha quando o policial inicia uma perseguição |
+
+**Como o policial liga a sirene:** pelo botão **SIRENE** ao lado da aba POLÍCIA (fica verde com ON) ou digitando `!sirene` (`!sirene on` e `!sirene off` também valem).
+
+> **Limite do LFS:** o InSim não informa quando a sirene de *outro* carro está ligada. A InSim só consegue configurar a sirene do carro local. Por isso o balão liga pelo botão ou pelo `!sirene`, e não pela tecla da sirene do jogo. O som e as luzes do LFS continuam pela tecla normal.
+
+Quem está na perseguição vê o HUD da sirene piscando em vez do balão, e quem já está vendo o balão de perseguição não recebe o da sirene por cima. A sirene desliga sozinha quando o policial sai de serviço ou da pista.
+
+### Pedido de reforço
+
+O policial digita `!reforco` (ou `!rf`, `!apoio`) para chamar os colegas em serviço:
+
+1. Os outros policiais recebem uma mensagem *"REFORÇO! Fulano pede apoio"* (com o nome do suspeito, se ele estiver perseguindo).
+2. No topo da tela de cada um aparece uma seta com a direção e a distância até quem pediu. A seta é relativa à frente do carro, em 8 direções, e atualiza o tempo todo.
+3. Quem pediu vê *"REFORÇO PEDIDO"* com a contagem regressiva.
+4. O pedido termina quando um policial chega a 40 m (aparece *"Reforço chegou: Fulano"*), quando o tempo acaba, quando o policial cancela com `!reforco off` ou quando ele sai de serviço ou da pista. Os outros recebem o aviso de que acabou.
+
+Não vale sem outro policial em serviço, e há uma espera entre dois pedidos do mesmo policial.
+
+| Ajuste | Padrão | O que faz |
+| --- | --- | --- |
+| `reforco` | sim | Liga o pedido de reforço |
+| `reforco_duracao_s` | 45 | Tempo que o pedido fica ativo |
+| `reforco_espera_s` | 20 | Espera entre dois pedidos do mesmo policial |
+| `reforco_chegada_m` | 40 | Distância em que o reforço conta como chegado |
+
 ### Ranking de fugas
 
 Cada fuga e cada prisão ficam salvas pela licença do piloto, e a mensagem da fuga mostra a conta: *"Fulano fugiu da polícia! (3ª fuga)"*.
@@ -219,11 +277,13 @@ Tudo o que o programa desenha na tela tem posição e tamanho ajustáveis na aba
 | Nome do servidor | Sempre | até a borda × 6 |
 | Data e hora | Sempre | 40 × 5 |
 | Cronômetro | Durante a volta | 58 × 17 |
-| Painel da polícia | Policial com o painel aberto | 48 × 40 |
+| Painel da polícia (com o botão SIRENE) | Policial em serviço | 48 × 40 |
 | Botão do guincho | Policial perto de um carro parado ou guinchando | 48 × 13 |
 | Aviso GUINCHADO | Para quem está sendo guinchado | 90 × 6 |
 | Tabela do `!tempo`, `!fugas`, `!bus` | Depois do comando, por 20 s | 96 × 60 |
-| Balão de perseguição | Para o suspeito | automático (muda com a distância) |
+| Balão de perseguição | Para quem está perto da perseguição | automático (muda com a distância) |
+| Balão da sirene | Para quem está perto de um policial com a sirene ligada | automático (muda com a distância) |
+| Aviso de reforço | Para os policiais em serviço, enquanto há pedido ativo | 80 × 5 |
 | Painel do ônibus | Durante a rota | 56 × 21 |
 | Barra do ônibus | Embarque e desembarque | 100 × 8 |
 | Seta do ônibus (bússola) | A caminho do ponto | 40 × 25 |
@@ -296,6 +356,9 @@ Todos os comandos começam com `!` no chat; trocar o `!` por `/i` faz o comando 
 | `!pp nome` | Policial | Persegue direto o jogador próximo com esse nome |
 | `!encerrar` | Policial | Encerra a perseguição |
 | `!preso` | Policial | Prende o suspeito |
+| `!sirene` | Policial | Liga ou desliga o balão da sirene (`!sirene on` / `!sirene off`) |
+| `!reforco` | Policial | Pede reforço aos outros policiais (`!rf`, `!apoio`) |
+| `!reforco off` | Policial | Cancela o pedido de reforço |
 | `!g` | Policial | Guincha o carro parado mais perto, ou solta se já estiver guinchando |
 | `!g nome` | Policial | Guincha aquele carro |
 | `!soltar` | Policial | Solta o carro guinchado |
@@ -322,7 +385,7 @@ Todas as opções ficam no `configuracao.ini`, ao lado do .exe, e podem ser muda
 | `[conexao]` | `host`, `porta` (porta InSim do servidor, não a do jogo), `senha_admin` |
 | `[tracado]` | `circulo_largada` (0), `circulo_chegada` (10), `tempo_minimo_s` (5), `contar_ia` (nao), `avisar_voltas` (sim), `prefixo_tempos` (`^7[Tempos]`), `buscar_nomes_mods` (sim), `anuncio_tempo*` |
 | `[cronometro]` | `cronometro` (sim), `crono_x` / `crono_y` (71, 12), `crono_largura` / `crono_altura` (58, 17), `crono_atualizacoes` (10 por s), `crono_segundos_fim` (8) |
-| `[policia]` | `policia` (sim), `policiais`, `carros_policia`, `raio_lista_m` (200), `distancia_fuga_m` (300), `tempo_fuga_s` (5), `aviso_some_m` (30), `aviso_tamanho_min` / `max` (4, 12), `aviso_fov` (90), `aviso_chat_todos`, `perseguir_ia` (nao), `prefixo_policia` (`^4[POLÍCIA]`), `painel_x` / `y` / `largura` / `altura`, `mci_intervalo_ms` (500), `anuncio_fugas*` |
+| `[policia]` | `policia` (sim), `policiais`, `carros_policia`, `raio_lista_m` (200), `distancia_fuga_m` (300), `tempo_fuga_s` (5), `aviso_some_m` (30), `aviso_tamanho_min` / `max` (4, 12), `aviso_fov` (90), `aviso_chat_todos`, `sirene_balao` (sim), `sirene_alcance_m` (120), `sirene_perto_m` (10), `sirene_tamanho_min` / `max` (3, 14), `sirene_auto_perseguicao` (nao), `reforco` (sim), `reforco_duracao_s` (45), `reforco_espera_s` (20), `reforco_chegada_m` (40), `perseguir_ia` (nao), `prefixo_policia` (`^4[POLÍCIA]`), `painel_x` / `y` / `largura` / `altura`, `mci_intervalo_ms` (500), `anuncio_fugas*` |
 | `[guincho]` | `guincho` (sim), `guincho_raio_m` (20), `guincho_vel_max_kmh` (5), `guincho_atras_m` (8), `guincho_conserta` (nao), `guincho_atualizacoes` (15), `guincho_mci_ms` (100), `prefixo_guincho`, posições e tamanhos do botão e do aviso GUINCHADO |
 | `[onibus]` | `onibus` (sim), `onibus_tag` (`[BUS]`), `onibus_tag_amarela` (sim), `onibus_carros`, `onibus_carro_basta` (nao), `onibus_rodoviaria_1` / `_2` (19, 20), `onibus_ponto_de` / `_ate` (21, 70), `onibus_embarque_s` (60), `onibus_parada_s` (10), `onibus_desembarque_s` (15), `onibus_passageiros_min` / `max` (15, 40), `onibus_parado_kmh` (3), posições e tamanhos do painel, barra, seta e menu, `anuncio_bus*` |
 | `[tela]` | `hud_nome` (`^2LFS^3BRASIL`), `hud_nome_x` / `y` / `tamanho` / `largura`, `hud_data` (sim), `hud_data_x` / `y` / `tamanho` / `largura`, `hud_data_formato` (`%d/%m/%Y %H:%M`), `hud_fuso` (-3) |
@@ -363,7 +426,10 @@ O programa é um único arquivo Python (`LFSBRinsimAC.py`, só biblioteca padrã
 | 10 a 30 | Cronômetro |
 | 31 a 39 | Bússola do ônibus (3×3) |
 | 40 a 52 | Painel da polícia (aba, lista, Fechar, Preso, Encerrar) |
+| 53 | Aviso de reforço |
+| 54 | Botão SIRENE |
 | 55 a 58 | HUD da sirene |
+| 59 | Balão da sirene |
 | 60 | Balão de perseguição |
 | 61 a 70 | Menu da rodoviária |
 | 71 e 72 | Botão do guincho |
@@ -390,7 +456,7 @@ O arquivo é gravado de forma atômica (num .tmp e depois trocado). Se o Windows
 ### Pacotes InSim usados
 
 - **Conexão**: ISI (como host, com a senha de admin), VER, STA, ISM, TINY e SMALL (NLI para mudar o ritmo das posições).
-- **Jogadores**: NCN, CNL, NPL, PLL, PLP, TOC, MCI (posição, velocidade e direção).
+- **Jogadores**: NCN, CNL, NPL, PLL, PLP, TOC, CPR (troca de nome), MCI (posição, velocidade e direção).
 - **Layout**: AXI, AXM e UCO (entrada e saída dos círculos).
 - **Chat e comandos**: MSO, III, MTC, MSL, MST (comandos do servidor como `/cansiren`, `/kick`, `/spec`).
 - **Tela**: BTN, BTC, BFN.
@@ -410,6 +476,8 @@ Quase todo problema aparece com o motivo na aba **Console** do painel; comece po
 | Recordes antigos não batem com o traçado novo | Se a chegada mudou (179 para 10), zere os tempos desse traçado com `!zerar tudo` ou pela aba Recordes |
 | Policial sem sirene | Confira se a licença está cadastrada e, com `carros_policia` preenchido, se está num carro de polícia |
 | Balão fora do lugar do policial | Ajuste `aviso_fov` até o balão ficar em cima do carro |
+| O balão da sirene não aparece | O policial precisa ligar a sirene pelo botão SIRENE ou por `!sirene`: o LFS não avisa a InSim quando a tecla da sirene é usada |
+| `!reforco` diz que não há outro policial | O pedido só vale com pelo menos mais um policial em serviço |
 | Menu do ônibus não abre | Veja no Console a linha "entrou na rodoviária" e o motivo. Sem essa linha, confira na aba Ônibus se o círculo 19 aparece com ✓ |
 | Ponto da rota "falta no layout" | O círculo daquele ponto não está no layout carregado: coloque o círculo ou edite a rota |
 | Setas da bússola com caractere estranho | As diagonais usam outra página de letras do LFS; a casa acesa ainda mostra a direção |
